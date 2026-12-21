@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Archive — TCG</title>
+<style>
+  @font-face {
+    font-family:"Pirata One";font-style:normal;font-weight:400;font-display:swap;
+    src:url("fonts/pirata-one-400.woff2") format("woff2");
+  }
+  @font-face {
+    font-family:"Jacquard 12";font-style:normal;font-weight:400;font-display:swap;
+    src:url("fonts/jacquard12-400.woff2") format("woff2");
+  }
+  @font-face {
+    font-family:"VT323";font-style:normal;font-weight:400;font-display:swap;
+    src:url("fonts/vt323-400.woff2") format("woff2");
+  }
+  @font-face {
+    font-family:"Press Start 2P";font-style:normal;font-weight:400;font-display:swap;
+    src:url("fonts/pressstart2p-400.woff2") format("woff2");
+  }
+  @font-face {
+    font-family:"Crimson Pro";font-style:normal;font-weight:400;font-display:swap;
+    src:url("fonts/crimsonpro-400.woff2") format("woff2");
+  }
+  @font-face {
+    font-family:"Crimson Pro";font-style:italic;font-weight:400;font-display:swap;
+    src:url("fonts/crimsonpro-400-italic.woff2") format("woff2");
+  }
+  :root {
+    --bg-0:#07110f;--bg-1:#112326;--bg-2:#1a3236;
+    --ink:#e2e5d0;--ink-2:#b9c0a4;--ink-soft:#7a8470;--ink-faint:#46564d;
+    --fnt-title:"Pirata One","Jacquard 12",serif;
+    --fnt-flavor:"VT323",ui-monospace,monospace;
+    --fnt-pixel:"Press Start 2P",ui-monospace,monospace;
+    --fnt-body:"VT323",ui-monospace,monospace;
+    --card-h:clamp(150px,26vh,270px);
+    --card-w:calc(var(--card-h)*190/270);
+    --fnt-prose:"Crimson Pro",Georgia,serif;
+  }
+  body.light {
+    --bg-0:#f0ede4;--bg-1:#e8e4d8;--bg-2:#ddd8c8;
+    --ink:#1c2418;--ink-2:#3a3d2e;--ink-soft:#6b7060;--ink-faint:#b8b5a4;
+  }
+  body.light {
+    background:
+      radial-gradient(ellipse at 20% 15%,oklch(0.80 0.06 280/0.35),transparent 55%),
+      radial-gradient(ellipse at 85% 25%,oklch(0.82 0.05 200/0.30),transparent 55%),
+      radial-gradient(ellipse at 50% 100%,oklch(0.82 0.05 150/0.30),transparent 60%),
+      linear-gradient(180deg,#dde8e2 0%,#e4e0d4 55%,#dcd7c8 100%);
+  }
+  body.light .w-card {
+    box-shadow:0 6px 18px rgba(0,0,0,.14),0 2px 0 rgba(0,0,0,.08),
+      inset 0 0 0 3px var(--bg-1),inset 0 0 0 4px var(--ink-faint),inset 0 0 30px rgba(0,0,0,.04);
+  }
+  body.light .w-card-art {
+    background:radial-gradient(ellipse at center,oklch(0.82 0.04 260),oklch(0.72 0.03 200) 75%);
+  }
+  body.light .hand-wrap{border-top-color:var(--ink-faint);}
+  body.light .hand-wrap::before {
+    background:linear-gradient(90deg,transparent 0,var(--ink-faint) 20%,var(--ink-soft) 50%,var(--ink-faint) 80%,transparent 100%);
+  }
+  .mode-toggle {
+    position:fixed;top:20px;right:20px;z-index:100;background:var(--bg-2);
+    border:1.5px solid var(--ink-faint);border-radius:999px;padding:8px 16px 8px 12px;
+    display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--ink);
+    font-family:var(--fnt-pixel);font-size:8px;letter-spacing:.08em;
+    box-shadow:0 4px 12px rgba(0,0,0,.3);
+    transition:background .25s,border-color .25s,box-shadow .25s;user-select:none;
+  }
+  .mode-toggle:hover{box-shadow:0 6px 18px rgba(0,0,0,.35);}
+  .mode-toggle .orb {
+    width:28px;height:16px;border-radius:999px;background:var(--ink-faint);
+    position:relative;transition:background .25s;flex-shrink:0;
+  }
+  .mode-toggle .orb::after {
+    content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;
+    border-radius:50%;background:var(--ink);transition:transform .25s,background .25s;
+  }
+  body.light .mode-toggle .orb{background:oklch(0.60 0.12 180);}
+  body.light .mode-toggle .orb::after{transform:translateX(12px);background:#fff;}
+  html,body {
+    margin:0;padding:0;background:var(--bg-0);color:var(--ink);height:100dvh;overflow:hidden;
+    transition:background .35s,color .25s;font-family:var(--fnt-body);
+  }
+  body {
+    display:flex;flex-direction:column;
+    padding:clamp(16px,2.5vh,40px) clamp(14px,2vw,28px);
+    gap:clamp(10px,1.5vh,24px);box-sizing:border-box;
+    background:
+      radial-gradient(ellipse at 20% 15%,oklch(0.36 0.08 190/0.30),transparent 55%),
+      radial-gradient(ellipse at 85% 25%,oklch(0.40 0.09 200/0.30),transparent 55%),
+      radial-gradient(ellipse at 50% 100%,oklch(0.38 0.09 150/0.30),transparent 60%),
+      repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.010) 0 2px,transparent 2px 4px),
+      linear-gradient(180deg,#0b1616 0%,#080f14 55%,#060a10 100%);
+  }
+  .w-card {
+    position:relative;background:linear-gradient(180deg,var(--bg-2),var(--bg-1));
+    border:1.5px solid var(--ink-faint);border-radius:4px;
+    box-shadow:0 10px 24px rgba(0,0,0,.55),0 2px 0 rgba(0,0,0,.5),
+      inset 0 0 0 3px var(--bg-1),inset 0 0 0 4px var(--ink-faint),inset 0 0 40px rgba(0,0,0,.55);
+    padding:clamp(6px,1vh,10px);display:flex;flex-direction:column;
+    color:var(--ink);width:var(--card-w);height:var(--card-h);flex-shrink:0;
+    text-decoration:none;font-family:var(--fnt-body);
+    transition:transform .2s ease-out,box-shadow .2s;cursor:pointer;
+  }
+  .w-card-nm {
+    font-family:var(--fnt-title);font-size:clamp(13px,2.2vh,22px);font-weight:400;
+    line-height:1;letter-spacing:.01em;color:var(--ink);
+    display:flex;justify-content:space-between;align-items:flex-start;gap:6px;
+    min-height:1em;margin-bottom:clamp(3px,.6vh,6px);
+    text-shadow:0 1px 3px rgba(0,0,0,.25),0 0 10px rgba(255,220,140,.1);
+  }
+  .gem {
+    width:clamp(7px,1vh,11px);height:clamp(7px,1vh,11px);
+    border:1.2px solid var(--pip);transform:rotate(45deg);
+    margin-top:clamp(3px,.5vh,5px);flex-shrink:0;
+    background:var(--pip);box-shadow:inset 0 0 3px rgba(0,0,0,.8);
+  }
+  .w-card-type {
+    font-family:var(--fnt-pixel);font-size:clamp(5.5px,.7vh,7px);
+    letter-spacing:.04em;color:var(--ink-soft);
+    border-bottom:1px solid var(--ink-faint);
+    padding:2px 0 clamp(3px,.6vh,6px);margin-bottom:clamp(3px,.6vh,6px);
+    text-transform:uppercase;line-height:1.3;
+  }
+  .w-card-art {
+    flex:1 1 auto;
+    background:radial-gradient(ellipse at center,oklch(0.25 0.07 260) 0%,#08100f 75%);
+    border:1.2px solid var(--ink-faint);border-radius:2px;
+    position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  }
+  .w-card-art::before {
+    content:"";position:absolute;inset:0;
+    background-image:
+      linear-gradient(135deg,oklch(0.78 0.12 150/0.08) 0 2px,transparent 2px 6px),
+      repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px),
+      repeating-linear-gradient(90deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px);
+  }
+  .w-card-art::after {
+    content:"";position:absolute;top:6px;left:6px;right:6px;bottom:6px;
+    border:1px dashed var(--ink-faint);opacity:.5;
+  }
+  .art-label {
+    position:relative;z-index:1;font-family:var(--fnt-pixel);font-size:clamp(5.5px,.7vh,7px);
+    color:var(--ink-2);background:rgba(0,0,0,.65);padding:3px 6px;
+    border:1px solid var(--ink-faint);letter-spacing:.06em;text-transform:uppercase;
+  }
+  .art-img {
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:2px;z-index:1;
+  }
+  .w-card-tags {
+    display:flex;gap:3px;flex-wrap:wrap;
+    margin-top:clamp(3px,.6vh,6px);min-height:clamp(8px,1.4vh,14px);
+  }
+  .w-card-tags span {
+    font-family:var(--fnt-pixel);font-size:clamp(4px,.65vh,6.5px);
+    padding:3px 5px;border:1px solid var(--ink-faint);border-radius:2px;
+    background:rgba(0,0,0,.4);color:var(--ink-2);letter-spacing:.04em;text-transform:uppercase;
+  }
+  .w-card-flavor {
+    font-family:var(--fnt-flavor);font-size:clamp(10px,1.4vh,14px);
+    line-height:1.1;color:var(--ink-soft);
+    margin-top:clamp(3px,.6vh,6px);padding-top:4px;
+    border-top:1px solid var(--ink-faint);font-style:italic;
+  }
+  .board-wrap {
+    position:relative;flex:1 1 auto;min-height:0;display:flex;
+    flex-direction:row;align-items:center;padding:10px 32px 10px 10px;gap:32px;
+  }
+  .board {
+    flex:1 1 auto;min-width:0;align-self:stretch;
+    display:flex;flex-wrap:wrap;align-items:center;align-content:center;
+    justify-content:center;gap:clamp(14px,2.5vw,40px);
+    padding:clamp(12px,2vh,28px);
+  }
+  .board .w-card {
+    flex-shrink:0;
+    transform:rotate(var(--rot,0deg));
+    margin-top:var(--my,0px);
+    transition:transform .2s ease-out,box-shadow .2s;
+  }
+  .board .w-card:hover,.hand .w-card:hover {
+    box-shadow:0 0 0 2px oklch(0.55 0.14 155/0.80) !important;
+  }
+  .board .w-card:hover {
+    transform:rotate(0) scale(1.08) translateY(-8px);z-index:50;
+  }
+  .deck-pile {
+    position:relative;flex-shrink:0;align-self:center;
+    transform:rotate(-2deg);width:var(--card-w);height:var(--card-h);
+    margin-left:calc(var(--card-w) * 0.7);
+    --p-left:0.3;--p-top:-0.07;--p-rot:-15;
+  }
+  /* Dos des cartes : cercles concentriques fins + rond central plein.
+     Sombre : fond de carte, traits crème. Clair : couleurs inversées. */
+  .deck-layer {
+    position:absolute;inset:0;width:var(--card-w);height:var(--card-h);border-radius:4px;
+    --back-line:#E5E1D4;
+    --ring-gap:calc(var(--card-w)*0.062);
+    --dot-r:calc(var(--card-w)*0.045);
+    background:linear-gradient(180deg,var(--bg-2),var(--bg-1));
+    border:1.5px solid var(--ink-faint);
+    box-shadow:0 4px 10px rgba(0,0,0,.5),
+      inset 0 0 0 3px var(--bg-1),inset 0 0 0 4px var(--ink-faint);
+  }
+  body.light .deck-layer {
+    --back-line:#13293D;
+    background:#E5E1D4;
+    box-shadow:0 2px 6px rgba(0,0,0,.18),
+      inset 0 0 0 3px #E5E1D4,inset 0 0 0 4px var(--ink-faint);
+  }
+  /* Cercles fins, troués autour du rond central, de plus en plus transparents vers les bords */
+  .deck-layer::before {
+    content:"";position:absolute;inset:12px;border-radius:2px;
+    --ring-fade:radial-gradient(circle at 50% 50%,
+      transparent 0 calc(var(--card-w)*0.10),
+      #000 calc(var(--card-w)*0.10),rgba(0,0,0,.12) calc(var(--card-w)*0.76));
+    background:repeating-radial-gradient(circle at 50% 50%,
+      transparent 0 calc(var(--ring-gap) - 1px),
+      var(--back-line) calc(var(--ring-gap) - 1px) var(--ring-gap));
+    -webkit-mask:var(--ring-fade);mask:var(--ring-fade);
+  }
+  /* Cadre intérieur + rond central plein */
+  .deck-layer::after {
+    content:"";position:absolute;inset:12px;border-radius:2px;
+    border:1px solid var(--back-line);
+    background:radial-gradient(circle at 50% 50%,
+      var(--back-line) 0 var(--dot-r),transparent calc(var(--dot-r) + 0.6px));
+  }
+  .deck-pile .deck-layer.back:nth-of-type(1){transform:translate(0,0) rotate(.5deg);}
+  .deck-pile .deck-layer.back:nth-of-type(2){transform:translate(3px,3px) rotate(-1.2deg);}
+  .deck-pile .deck-layer.back:nth-of-type(3){transform:translate(6px,6px) rotate(1.4deg);}
+  .deck-pile .deck-layer.front-1{transform:translate(9px,9px) rotate(-.8deg);z-index:20;}
+  .deck-pile .deck-layer.front-2{transform:translate(12px,12px) rotate(.6deg);z-index:21;}
+  .deck-pile .personal-card {
+    position:absolute;top:calc(var(--card-h)*var(--p-top));left:calc(var(--card-w)*var(--p-left)*-1);
+    transform:rotate(calc(var(--p-rot)*1deg));z-index:15;
+    transition:transform .25s ease-out,box-shadow .2s;
+  }
+  .deck-pile .personal-card:hover {
+    transform:rotate(calc(var(--p-rot)*1deg + 10deg)) scale(1.06) translateY(-6px);
+    box-shadow:0 0 0 2px oklch(0.55 0.14 155/0.80) !important;z-index:60;
+  }
+  .deck-label {
+    position:absolute;bottom:-28px;right:0;font-family:var(--fnt-pixel);font-size:8px;
+    color:var(--ink-soft);letter-spacing:.12em;text-transform:uppercase;text-align:right;line-height:1.4;
+  }
+  .deck-label b{color:var(--ink-2);font-weight:400;}
+  .hand-wrap {
+    position:relative;z-index:20;padding-top:clamp(10px,1.5vh,24px);
+    border-top:1.5px solid var(--ink-faint);flex-shrink:0;
+    height:calc(var(--card-h)*0.68 + clamp(10px,1.5vh,24px));
+    clip-path:inset(-600px -600px 0 -600px);
+  }
+  .hand-wrap::before {
+    content:"";position:absolute;top:-1.5px;left:0;right:0;height:1.5px;
+    background:linear-gradient(90deg,transparent 0,var(--ink-faint) 20%,var(--ink-soft) 50%,var(--ink-faint) 80%,transparent 100%);
+  }
+  .hand {
+    display:flex;justify-content:center;align-items:flex-start;perspective:1000px;height:100%;
+  }
+  /* Labels de zones, de part et d'autre de la ligne qui sépare le plateau de la main */
+  .zone-label {
+    position:absolute;left:4px;margin:0;display:flex;align-items:center;gap:10px;
+    font-family:var(--fnt-pixel);font-size:9px;letter-spacing:.14em;line-height:1;
+    text-transform:uppercase;color:var(--ink-soft);white-space:nowrap;pointer-events:none;
+  }
+  .zone-label::before {
+    content:"";width:8px;height:6px;flex-shrink:0;background:currentColor;
+    clip-path:polygon(50% 0,100% 100%,0 100%);
+  }
+  .zone-label--board{bottom:6px;}
+  .zone-label--hand{top:14px;}
+  .zone-label--hand::before{clip-path:polygon(0 0,100% 0,50% 100%);}
+  .hand .w-card {
+    margin:0 calc(var(--card-w)*-26/190);
+    transform:rotate(var(--rot,0deg));
+  }
+  .hand .w-card:hover {
+    transform:rotate(0) scale(1.08) translateY(-8px);
+    z-index:50;
+  }
+  .modal-overlay {
+    position:fixed;inset:0;background:rgba(7,17,15,.15);backdrop-filter:blur(24px);
+    z-index:200;display:flex;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;transition:opacity .2s;
+  }
+  .modal-overlay.open{opacity:1;pointer-events:auto;}
+  .modal-box {
+    background:var(--bg-1);border:1.5px solid var(--ink-faint);border-radius:4px;
+    max-width:min(700px,90vw);max-height:80vh;overflow-y:auto;padding:28px 32px;
+    box-shadow:0 20px 48px rgba(0,0,0,.7),inset 0 0 0 3px var(--bg-0),inset 0 0 0 4px var(--ink-faint);
+    position:relative;
+  }
+  .modal-close {
+    position:absolute;top:12px;right:12px;background:none;border:1px solid var(--ink-faint);
+    color:var(--ink-soft);font-family:var(--fnt-pixel);font-size:7px;
+    padding:6px 10px;cursor:pointer;letter-spacing:.1em;transition:border-color .2s,color .2s;
+  }
+  .modal-close:hover{border-color:var(--ink-soft);color:var(--ink);}
+  .modal-title{font-family:var(--fnt-title);font-size:clamp(20px,3vh,32px);color:var(--ink);margin:0 0 8px;}
+  .modal-flavor {
+    font-family:var(--fnt-flavor);font-size:clamp(12px,1.6vh,16px);color:var(--ink-soft);
+    font-style:italic;border-bottom:1px solid var(--ink-faint);padding-bottom:12px;margin-bottom:16px;
+  }
+  .modal-content {
+    font-family:var(--fnt-prose);font-size:clamp(15px,1.9vh,19px);color:var(--ink-2);line-height:1.7;
+  }
+  .modal-content h1,.modal-content h2,.modal-content h3 {
+    font-family:var(--fnt-title);color:var(--ink);font-weight:400;
+  }
+  .modal-content code {
+    font-family:var(--fnt-pixel);font-size:.8em;background:var(--bg-2);
+    border:1px solid var(--ink-faint);border-radius:2px;padding:2px 6px;
+  }
+  .modal-content pre {
+    font-family:var(--fnt-pixel);font-size:.8em;background:var(--bg-2);
+    border:1px solid var(--ink-faint);border-radius:2px;padding:12px 16px;overflow-x:auto;
+  }
+  .modal-content pre code{background:none;border:none;padding:0;}
+  .modal-content a{color:oklch(0.78 0.12 95);}
+  .modal-content ul,.modal-content ol{padding-left:20px;}
+  .modal-content hr{border:none;border-top:1px solid var(--ink-faint);}
+  .modal-content blockquote {
+    font-family:var(--fnt-flavor);font-size:1.15em;font-style:italic;color:var(--ink-soft);
+    line-height:1.3;margin:16px 0;padding:4px 16px;
+    border-left:4px solid oklch(0.78 0.12 95);background:var(--bg-2);
+  }
+  .modal-content blockquote p{margin:6px 0;}
+  .modal-content img{display:block;max-width:100%;height:auto;margin:12px auto;}
+  @keyframes shimmer-flash {
+    0%  {opacity:0;background-position:-200% 0;}
+    15% {opacity:1;}
+    85% {opacity:1;}
+    100%{opacity:0;background-position:200% 0;}
+  }
+  .w-card.shimmer::before {
+    content:"";position:absolute;inset:0;border-radius:inherit;
+    background:linear-gradient(115deg,
+      transparent 28%,
+      oklch(0.88 0.14 155/0.50) 44%,
+      oklch(0.92 0.10 175/0.30) 50%,
+      oklch(0.88 0.14 155/0) 62%,
+      transparent 72%);
+    background-size:300% 100%;pointer-events:none;mix-blend-mode:screen;opacity:0;
+  }
+  .w-card.flash::before {
+    animation:shimmer-flash 3s ease-in-out forwards;
+  }
+  @media(max-width:900px) {
+    :root{--card-w:clamp(120px,calc((100vw - 64px)/2),190px);--card-h:calc(var(--card-w)*270/190);}
+    html,body{height:auto;overflow-y:auto;}
+    body{padding:20px 16px;gap:16px;}
+    .board-wrap{flex-direction:column;align-items:center;padding:0;gap:20px;}
+    .board{gap:12px;padding:8px;}
+    .board .w-card{margin-top:0 !important;}
+    .board .w-card:hover{transform:scale(1.05) translateY(-5px) !important;}
+    .deck-pile{align-self:center;margin-left:calc(var(--card-w)*0.4);}
+    .hand-wrap{height:auto;clip-path:none;overflow:visible;padding-top:16px;}
+    .hand{flex-wrap:wrap;align-items:flex-start;gap:12px;height:auto;min-height:unset;}
+    .hand .w-card{transform:none !important;margin:0 !important;}
+    .hand .w-card:hover{transform:scale(1.05) translateY(-5px) !important;margin:0 !important;}
+    .zone-label{position:static;align-self:flex-start;white-space:normal;}
+    .zone-label--board{margin-top:24px;}
+    .zone-label--hand{margin-bottom:14px;}
+  }
+  @media(max-width:500px) {
+    :root{--card-w:clamp(150px,calc(100vw - 32px),260px);--card-h:calc(var(--card-w)*270/190);}
+    .hand{justify-content:center;}
+  }
+</style>
+</head>
+<body>
+
+<button class="mode-toggle" id="modeToggle" aria-label="Basculer mode clair/sombre">
+  <span class="orb"></span>
+  <span id="modeLabel">LIGHT</span>
+</button>
+
+<div class="board-wrap">
+  <section class="board">
+<div class="w-card shimmer" style="--rot:1.7deg;--my:-13px;--pip:#009378" data-modal="0"><div class="w-card-nm"><span>Urban bathing</span><span class="gem"></span></div><div class="w-card-type">PhD thesis</div><div class="w-card-art"><img class="art-img" src="images/these.png" alt="Urban bathing" loading="lazy"></div><div class="w-card-tags"><span>metrology</span><span>modelling</span></div><div class="w-card-flavor">Dive!</div></div>
+<div class="w-card shimmer" style="--rot:-2.7deg;--my:-8px;--pip:#F47933" data-modal="1"><div class="w-card-nm"><span>WASO &amp; Co.</span><span class="gem"></span></div><div class="w-card-type">Creatures — Amphibians</div><div class="w-card-art"><img class="art-img" src="images/waso_otter.png" alt="WASO &amp; Co." loading="lazy"></div><div class="w-card-tags"><span>Innovation</span><span>Water quality</span></div><div class="w-card-flavor">Go with the flow.</div></div>
+  </section>
+  <aside class="deck-pile">
+<div class="deck-layer back"></div>
+<div class="deck-layer back"></div>
+<div class="deck-layer back"></div>
+<div class="w-card shimmer personal-card" style="--pip:#ff771c" data-modal="4"><div class="w-card-nm"><span>Arthur GLG</span><span class="gem"></span></div><div class="w-card-type">Legendary Planeswalker</div><div class="w-card-art"><img class="art-img" src="images/perso.jpg" alt="Arthur GLG" loading="lazy"></div><div class="w-card-tags"><span>urban water</span><span>health</span></div><div class="w-card-flavor">The one who shuffles.</div></div>
+<div class="deck-layer front front-1"></div>
+<div class="deck-layer front front-2"></div>
+  </aside>
+  <p class="zone-label zone-label--board">In play · live projects</p>
+</div>
+
+<section class="hand-wrap">
+  <p class="zone-label zone-label--hand">In hand · work in progress</p>
+  <div class="hand">
+<div class="w-card shimmer" style="--pip:#46A3EC;--rot:-10.0deg" data-modal="2"><div class="w-card-nm"><span>Bohinj</span><span class="gem"></span></div><div class="w-card-type">Sorcery — Reconstruction</div><div class="w-card-art"><img class="art-img" src="images/bohinj.png" alt="Bohinj" loading="lazy"></div><div class="w-card-tags"><span>data fusion</span><span>gaussian processes</span><span>limnology</span></div><div class="w-card-flavor">Piece the lake back together.</div></div>
+<div class="w-card shimmer" style="--pip:#E5E1D4;--rot:10.0deg" data-modal="3"><div class="w-card-nm"><span>Traversées</span><span class="gem"></span></div><div class="w-card-type">Instant — Blog</div><div class="w-card-art"><img class="art-img" src="images/traversees.gif" alt="Traversées" loading="lazy"></div><div class="w-card-tags"><span>writing</span></div><div class="w-card-flavor">Roam across space and thoughts.</div></div>
+  </div>
+</section>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose">FERMER ✕</button>
+    <h2 class="modal-title" id="modalTitle"></h2>
+    <p class="modal-flavor" id="modalFlavor"></p>
+    <div class="modal-content" id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+const toggle = document.getElementById('modeToggle');
+const label  = document.getElementById('modeLabel');
+let light = localStorage.getItem('tcg-mode') === 'light';
+function applyMode() {
+  document.body.classList.toggle('light', light);
+  label.textContent = light ? 'DARK' : 'LIGHT';
+  localStorage.setItem('tcg-mode', light ? 'light' : 'dark');
+}
+applyMode();
+toggle.addEventListener('click', () => { light = !light; applyMode(); });
+
+const MODAL_DATA = [{"name": "Urban bathing", "flavor": "Dive!", "bodyHtml": "<h2>Hydrodynamic and microbiological modelling of urban waters to prevent health risks in open-water bathing</h2>\n<blockquote>\n<ul>\n<li><a href=\"https://theses.hal.science/tel-05637630\">Full manuscript in english</a></li>\n<li><a href=\"https://media.licdn.com/dms/document/media/v2/D4E1FAQFhFsqgF1EUMQ/feedshare-document-sanitized-pdf/B4EZ6rvR_cGUBA-/0/1780997761345?e=1792609200&amp;v=beta&amp;t=D1NgTElmE5vtSk4BnWOHzvFiJ4F_uOUGR6-fDQmhxHg\">Short summary in french</a></li>\n</ul>\n</blockquote>\n<p>Urban bathing is coming back to the Seine and the Marne, but heavy rain can still send untreated sewage into the river. Regulatory lab tests take about 24 hours. That means bathing sites are opened or closed on yesterday’s data, and today’s swimmers can’t know the real risk.</p>\n<p>The objectives were to:</p>\n<ul>\n<li>Develop continuous monitoring of an indicator of microbial contamination.</li>\n<li>Combine these measurements with deterministic and data-driven models to build early-warning systems.</li>\n<li>Test them on real sites where urban bathing exists or is planned.</li>\n</ul>\n<p>Three research questions guided the work:</p>\n<ul>\n<li><em>Which methods can quantify faecal bacteria in real time?</em> I deployed tryptophan-like fluorescence (TLF) sensors at three Paris-area sites and optimised them to correct for temperature and turbidity. TLF peaks after rain matched faecal contamination, with performance comparable to enzymatic methods.</li>\n<li><em>How does rainfall drive bacterial inputs?</em> From high-frequency data, I built a rain-based indicator that ranks storms by their impact on water quality. It was tested during the Paris 2024 Olympic Games, where it helped decide whether open-water swimming events went ahead. Looking back, it flagged every period unfit for swimming.</li>\n<li><em>How can a hydrodynamic model simulate bacterial transport?</em> I built a 3D model (TELEMAC-3D) of La Villette basin to track contamination plumes in thermally stratified water. In summer 2021, coupled with real-time sensor data, it predicted a 4.5-day bathing closure.</li>\n</ul>\n<p>Together, these results open the way to proactive water-quality management. The thesis was defended in November 2025, co-supervised by LEESU and LHSV, and received the <a href=\"https://www.fondationdesponts.fr/prix-de-these-des-ponts-2026/\">Fondation des Ponts thesis prize</a>.</p>\n<hr />\n<ul>\n<li>Guillot - Le Goff, A., Cartier, Y., Vinçon-Leite, B., Boyaval, S., &amp; Carmigniani, R. (2025). Predicting microbiological contamination in urban rivers : <em>An event-based indicator approach applied to the Seine River during the 2024 Paris Olympic and Paralympic Games</em>. Journal of Hydrology. <a href=\"https://doi.org/10.1016/j.jhydrol.2026.135504\">https://doi.org/10.1016/j.jhydrol.2026.135504</a></li>\n<li>Guillot – Le Goff, A., Angelotti De Ponte Rodrigues, N., Carmigniani, R., &amp; Vinçon-Leite, B. (2024). <em>Comment surveiller et prévoir la qualité microbiologique des sites de baignade dans les cours d’eau urbains? Le site d’étude du bassin de la Villette (Paris)</em>. Techniques Sciences Méthodes. <a href=\"https://doi.org/10.36904/tsm/202412219\">https://doi.org/10.36904/tsm/202412219</a></li>\n<li>Angelotti De Ponte Rodrigues, N., Carmigniani, R., Guillot-Le Goff, A., Lucas, F. S., Therial, C., Naloufi, M.,Janne, A., Piccioni, F., Saad, M.,Dubois, P., &amp; Vinçon-Leite, B. (2024). <em>Fluorescence spectroscopy for tracking microbiological contamination in urban waterbodies</em>. Frontiers in Water. <a href=\"https://doi.org/10.3389/frwa.2024.1358483\">https://doi.org/10.3389/frwa.2024.1358483</a></li>\n</ul>"}, {"name": "WASO & Co.", "flavor": "Go with the flow.", "bodyHtml": "<h2>The story</h2>\n<p>As I finished my PHd, I endend up very frustrated on a very specific objective I wished I was able to overcome : <em>to determine whether tryptophan-based fluorescence sensors are capable of sufficiently quantifying concentrations of faecal indicator bacteria.</em> </p>\n<p>I've got hints it could ! But hints are not proofs. </p>\n<p>At the same time, I was approached by people involved in French research fundings regarding the possibility of setting up a technology transfer and innovation project to try to put some of my findings into practice. </p>\n<p>It was a perfect match : pushing forward scientific development offered the opportunity to demonstrate a proof of concept and paved the way for potential technological maturation and deployment.</p>\n<h2>The subject</h2>\n<p>Microbial water quality still relies on lab samples that are infrequent, costly and slow. The data that results is neither representative nor available in real time, so decisions arrive too late to prevent health risks.</p>\n<p>Our POC aims to <strong>turns raw sensor data into real-time microbial water-quality alerts</strong>. It aligns proxy measurements with regulatory thresholds so action can be taken right away. It rests on three ideas:</p>\n<ul>\n<li><strong>Real-time</strong>: continuous assessment, which lowers sampling costs and gives much finer data.</li>\n<li><strong>Precise</strong>: a dedicated calibration algorithm reduces measurement and decision uncertainty and outputs directly interpretable regulatory parameters.</li>\n<li><strong>Adaptive</strong>: it works with any sensing technology (YSI, Proteus, Coliminder…) and can run on existing systems or be set up on new sites.</li>\n</ul>\n<p>The aim is an end-to-end pipeline, from sensor deployment and on-site auto-calibration to risk-informed decision support. It serves any activity constrained by microbial water quality: recreational uses, discharge monitoring, drinking water production, aquaculture, water reuse.</p>\n<h2>Fundings and support</h2>\n<p>The project as been founded by three prematuration calls : </p>\n<ul>\n<li><a href=\"https://www.univ-gustave-eiffel.fr/luniversite/nos-projets-transformants/pui-seville\">PUI SEVille</a>, under the name <strong>WASO</strong></li>\n<li><a href=\"https://www.ip-paris.fr/actualites/19-projets-laureats-de-lappel-projets-prematuration-2025-dip-paris\">IP Paris'Premat</a>, under the name <strong>OTTER</strong></li>\n<li><a href=\"https://www.sci-ty.fr/\">Sci-Ty</a>, under the name <strong>COSAQ</strong></li>\n</ul>\n<p><img alt=\"logos_waso_otter_cosaq\" src=\"images/logos_waso_otter_cosaq.png\" /></p>\n<p>This project is supported by the École nationale des ponts et chaussées, the Institut polytechnique de Paris, and the LEESU and LHSV laboratories.</p>"}, {"name": "Bohinj", "flavor": "Piece the lake back together.", "bodyHtml": "<h2>Rebuilding the lake from imperfect data</h2>\n<p><em>Work in progress.</em></p>\n<h2>The subject</h2>\n<p>Understanding aquatic ecosystems means knowing how water quality varies in space and in time. But the data we have is never complete: grab samples are sparse, satellite images are blocked by clouds, high-frequency sensors drift, and vertical profiles only tell us about a single point.</p>\n<p>The goal is to <strong>reconstruct a full water-quality field C(x, y, t) from these degraded and heterogeneous observations, with a quantified uncertainty</strong>, and without relying on a physical model at this stage.</p>\n<h2>The approach</h2>\n<p>Before touching real data, I test the methods on a controlled playground, an <strong>OSSE</strong> (Observing System Simulation Experiment). The idea is simple: simulate a lake where the truth is known, observe it the way real instruments would, then check how well each method recovers the original field.</p>\n<ul>\n<li><strong>Three reference simulations</strong>: Fisher-KPP spreading, nutrient-limited growth, and advection by a gyre.</li>\n<li><strong>Observation operators</strong>: grab sampling, cloudy satellite imagery, and drifting sensors.</li>\n<li><strong>Reconstruction methods</strong>: inverse distance weighting (IDW) as a baseline, then Gaussian processes with RBF, Matérn and periodic kernels.</li>\n</ul>\n<p>Everything is written in Julia.</p>\n<h2>Where it stands</h2>\n<p>The reconstruction phase has just begun. Results will come once the Gaussian-process methods have been confronted with the simulated observations.</p>"}, {"name": "Traversées", "flavor": "Roam across space and thoughts.", "bodyHtml": "<p><em>Under construction.</em></p>\n<p>Traversées is my blog, a place to roam across space and thoughts. The first articles are on their way.</p>"}, {"name": "Arthur GLG", "flavor": "The one who shuffles.", "bodyHtml": "<h2>About me</h2>\n<p>I'm an urban engineer and a water scientist. Rivers and lakes in our cities are much more than landscapes: they host biodiversity, supply drinking water, cool our streets and welcome swimmers. Their health is tied to ours, and that is what I work on.</p>\n<p>I trained in urban engineering at UTC Compiègne, with a semester in Ljubljana studying water science. I then did my PhD at École des Ponts, between the LEESU and LHSV laboratories, on measuring and forecasting bacterial contamination peaks in urban rivers. It was put to work in real conditions during the Paris 2024 Olympic Games, and received the Fondation des Ponts thesis prize.</p>\n<p>Since October 2025, I've been a research scientist at LEESU and LHSV (École des Ponts, Institut Polytechnique de Paris). I'm also developing <strong>OTTER</strong>, an innovation project that turns continuous sensor data into real-time microbial water-quality alerts.</p>\n<h2>What I work on</h2>\n<ul>\n<li><strong>Observing</strong> urban waters: field instrumentation, online sensors and high-frequency monitoring.</li>\n<li><strong>Modelling</strong> how they behave: hydrodynamic and thermal modelling (openTELEMAC), transport of pollution plumes.</li>\n<li><strong>Forecasting</strong> health risks: early-warning indicators, data fusion and data assimilation.</li>\n<li><strong>Transferring</strong> research to those who decide: working with local authorities, water managers and industry.</li>\n</ul>\n<p><em>Tools: Python, R, Julia, Fortran, openTELEMAC, QGIS.</em></p>\n<p>Looking ahead, I want to anticipate how extreme events, from heavy rain to heatwaves, expose people to contamination, in a One Health approach: protecting human health by preserving the environments it depends on.</p>\n<h2>Find me</h2>\n<ul>\n<li><a href=\"https://www.linkedin.com/in/aglg/\">LinkedIn</a></li>\n<li><a href=\"https://theses.hal.science/tel-05637630\">PhD thesis manuscript</a></li>\n<li><a href=\"https://www.youtube.com/watch?v=3dhnWny3rGM\">Fête de la Science: swimming in the Seine and the Marne (video, in French)</a></li>\n</ul>"}];
+const overlay      = document.getElementById('modalOverlay');
+const modalTitle   = document.getElementById('modalTitle');
+const modalFlavor  = document.getElementById('modalFlavor');
+const modalContent = document.getElementById('modalContent');
+
+function openModal(idx) {
+  const d = MODAL_DATA[idx];
+  if (!d) return;
+  modalTitle.textContent = d.name;
+  modalFlavor.textContent = d.flavor;
+  modalFlavor.style.display = d.flavor ? '' : 'none';
+  modalContent.innerHTML = d.bodyHtml;
+  overlay.classList.add('open');
+}
+document.querySelectorAll('[data-modal]').forEach(el => {
+  el.addEventListener('click', () => openModal(+el.dataset.modal));
+});
+overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
+document.getElementById('modalClose').addEventListener('click', () => overlay.classList.remove('open'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') overlay.classList.remove('open'); });
+
+(function() {
+  const pool = () => [...document.querySelectorAll('.w-card.shimmer')];
+  function flash() {
+    const cards = pool();
+    if (!cards.length) return;
+    const card = cards[Math.floor(Math.random() * cards.length)];
+    card.classList.remove('flash');
+    void card.offsetWidth;
+    card.classList.add('flash');
+    card.addEventListener('animationend', () => card.classList.remove('flash'), { once: true });
+  }
+  function schedule() {
+    setTimeout(() => { flash(); schedule(); }, 4000 + Math.random() * 6000);
+  }
+  flash();
+  schedule();
+})();
+
+</script>
+</body>
+</html>

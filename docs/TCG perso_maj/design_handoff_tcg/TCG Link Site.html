@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Archive — TCG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Jacquard+12&family=Pirata+One&family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    /* Dark forest fantasy palette */
+    --bg-0: #07110f;         /* deepest forest floor */
+    --bg-1: #0d1a1c;         /* felt */
+    --bg-2: #142528;         /* raised */
+    --ink: #e2e5d0;          /* pale moonlight parchment */
+    --ink-2: #b9c0a4;
+    --ink-soft: #7a8470;
+    --ink-faint: #3a463f;
+    --moss: oklch(0.58 0.08 150);  /* moss green */
+    --indigo: oklch(0.45 0.11 265); /* deep indigo */
+    --violet: oklch(0.50 0.14 300); /* wizard violet */
+    --teal: oklch(0.55 0.10 200);
+    --gold: oklch(0.78 0.12 95);   /* rare (warmer, lichen gold) */
+    --ember: oklch(0.68 0.18 20);  /* mythic (blood-ember) */
+    --common: #7a8470;
+
+    --fnt-title: "Pirata One", "Jacquard 12", serif;
+    --fnt-flavor: "VT323", ui-monospace, monospace;
+    --fnt-pixel: "Press Start 2P", ui-monospace, monospace;
+    --fnt-body: "VT323", ui-monospace, monospace;
+
+    /* ── Responsive card sizing ── */
+    /* Card height drives everything: clamp between 150px (small laptop) and 270px (full HD) */
+    --card-h: clamp(150px, 26vh, 270px);
+    --card-w: calc(var(--card-h) * 190 / 270);
+  }
+
+  /* ── Light mode overrides ───────────────────────────────────────── */
+  body.light {
+    --bg-0: #f0ede4;
+    --bg-1: #e8e4d8;
+    --bg-2: #ddd8c8;
+    --ink: #1c2418;
+    --ink-2: #3a3d2e;
+    --ink-soft: #6b7060;
+    --ink-faint: #b8b5a4;
+    --gold: oklch(0.55 0.12 85);
+    --ember: oklch(0.52 0.18 28);
+  }
+  body.light {
+    background:
+      radial-gradient(ellipse at 20% 15%, oklch(0.80 0.06 280 / 0.35), transparent 55%),
+      radial-gradient(ellipse at 85% 25%, oklch(0.82 0.05 200 / 0.30), transparent 55%),
+      radial-gradient(ellipse at 50% 100%, oklch(0.82 0.05 150 / 0.30), transparent 60%),
+      linear-gradient(180deg, #dde8e2 0%, #e4e0d4 55%, #dcd7c8 100%);
+  }
+  body.light .w-card {
+    box-shadow:
+      0 6px 18px rgba(0,0,0,0.14),
+      0 2px 0 rgba(0,0,0,0.08),
+      inset 0 0 0 3px var(--bg-1),
+      inset 0 0 0 4px var(--ink-faint),
+      inset 0 0 30px rgba(0,0,0,0.04);
+  }
+  body.light .w-card.mythic {
+    box-shadow:
+      0 6px 18px rgba(0,0,0,0.14),
+      0 0 18px oklch(0.50 0.15 155 / 0.12),
+      inset 0 0 0 3px var(--bg-1),
+      inset 0 0 0 4px oklch(0.50 0.15 155 / 0.35);
+  }
+  body.light .w-card-art {
+    background: radial-gradient(ellipse at center, oklch(0.82 0.04 260), oklch(0.72 0.03 200) 75%);
+  }
+  /* deck layers look the same in light mode — already off-white */
+  body.light .hand-wrap {
+    border-top-color: var(--ink-faint);
+  }
+  body.light .hand-wrap::before {
+    background: linear-gradient(90deg,
+      transparent 0, var(--ink-faint) 20%, var(--ink-soft) 50%, var(--ink-faint) 80%, transparent 100%);
+  }
+
+  /* ── Mode toggle button ──────────────────────────────────────────── */
+  .mode-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 100;
+    background: var(--bg-2);
+    border: 1.5px solid var(--ink-faint);
+    border-radius: 999px;
+    padding: 8px 16px 8px 12px;
+    display: flex; align-items: center; gap: 10px;
+    cursor: pointer;
+    color: var(--ink);
+    font-family: var(--fnt-pixel);
+    font-size: 8px;
+    letter-spacing: 0.08em;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
+    user-select: none;
+  }
+  .mode-toggle:hover { box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
+  .mode-toggle .orb {
+    width: 28px; height: 16px;
+    border-radius: 999px;
+    background: var(--ink-faint);
+    position: relative;
+    transition: background 0.25s;
+    flex-shrink: 0;
+  }
+  .mode-toggle .orb::after {
+    content: "";
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--ink);
+    transition: transform 0.25s, background 0.25s;
+  }
+  body.light .mode-toggle .orb { background: oklch(0.60 0.12 180); }
+  body.light .mode-toggle .orb::after { transform: translateX(12px); background: #fff; }
+
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg-0);
+    color: var(--ink);
+    height: 100dvh;
+    overflow: hidden;
+    transition: background 0.35s, color 0.25s;
+    font-family: var(--fnt-body);
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(16px, 2.5vh, 40px) clamp(14px, 2vw, 28px);
+    gap: clamp(10px, 1.5vh, 24px);
+    box-sizing: border-box;
+    /* dark forest table — mossy glades, violet mist, indigo undertow */
+    background:
+      radial-gradient(ellipse at 20% 15%, oklch(0.35 0.10 280 / 0.35), transparent 55%),
+      radial-gradient(ellipse at 85% 25%, oklch(0.40 0.09 200 / 0.30), transparent 55%),
+      radial-gradient(ellipse at 50% 100%, oklch(0.38 0.09 150 / 0.30), transparent 60%),
+      repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.010) 0 2px, transparent 2px 4px),
+      linear-gradient(180deg, #0b1616 0%, #080f14 55%, #060a10 100%);
+  }
+
+  /* ── Card ─────────────────────────────────────────────────────────── */
+  .w-card {
+    position: relative;
+    background:
+      linear-gradient(180deg, var(--bg-2), var(--bg-1));
+    border: 1.5px solid var(--ink-faint);
+    border-radius: 4px;
+    box-shadow:
+      0 10px 24px rgba(0,0,0,0.55),
+      0 2px 0 rgba(0,0,0,0.5),
+      inset 0 0 0 3px var(--bg-1),
+      inset 0 0 0 4px var(--ink-faint),
+      inset 0 0 40px rgba(0,0,0,0.55);
+    padding: clamp(6px, 1vh, 10px);
+    display: flex; flex-direction: column;
+    color: var(--ink);
+    width: var(--card-w); height: var(--card-h);
+    flex-shrink: 0;
+    text-decoration: none;
+    font-family: var(--fnt-body);
+  }
+
+  .w-card-nm {
+    font-family: var(--fnt-title);
+    font-size: clamp(13px, 2.2vh, 22px); font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+    display: flex; justify-content: space-between;
+    align-items: flex-start; gap: 6px;
+    min-height: 1em;
+    margin-bottom: clamp(3px, 0.6vh, 6px);
+    text-shadow: 0 1px 0 rgba(0,0,0,0.8), 0 0 10px rgba(255, 220, 140, 0.1);
+  }
+  .w-card-nm .gem {
+    width: clamp(7px, 1vh, 11px); height: clamp(7px, 1vh, 11px);
+    border: 1.2px solid var(--ink-soft);
+    transform: rotate(45deg);
+    margin-top: clamp(3px, 0.5vh, 5px); flex-shrink: 0;
+    background: var(--bg-0);
+    box-shadow: inset 0 0 3px rgba(0,0,0,0.8);
+  }
+  .w-card-nm .gem.rare {
+    background: var(--gold);
+    border-color: var(--gold);
+    box-shadow:
+      0 0 8px var(--gold),
+      inset 0 0 3px rgba(0,0,0,0.4);
+  }
+  .w-card-nm .gem.mythic {
+    background: var(--ember);
+    border-color: var(--ember);
+    box-shadow:
+      0 0 10px var(--ember),
+      inset 0 0 3px rgba(0,0,0,0.4);
+  }
+
+  .w-card-type {
+    font-family: var(--fnt-pixel);
+    font-size: clamp(5.5px, 0.7vh, 7px); font-weight: 400;
+    letter-spacing: 0.04em;
+    color: var(--ink-soft);
+    border-bottom: 1px solid var(--ink-faint);
+    padding: 2px 0 clamp(3px, 0.6vh, 6px);
+    margin-bottom: clamp(3px, 0.6vh, 6px);
+    text-transform: uppercase;
+    line-height: 1.3;
+  }
+
+  .w-card-art {
+    flex: 1 1 auto;
+    background:
+      radial-gradient(ellipse at center, oklch(0.25 0.07 260) 0%, #08100f 75%);
+    border: 1.2px solid var(--ink-faint);
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    image-rendering: pixelated;
+  }
+  /* pixel-fantasy placeholder pattern */
+  .w-card-art::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(135deg, oklch(0.78 0.12 150 / 0.08) 0 2px, transparent 2px 6px),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgba(0,0,0,0.2) 0 1px, transparent 1px 3px);
+  }
+  .w-card-art::after {
+    content: "";
+    position: absolute;
+    top: 6px; left: 6px; right: 6px; bottom: 6px;
+    border: 1px dashed var(--ink-faint);
+    opacity: 0.5;
+  }
+  .w-card-art .art-label {
+    position: relative; z-index: 1;
+    font-family: var(--fnt-pixel);
+    font-size: clamp(5.5px, 0.7vh, 7px);
+    color: var(--ink-2);
+    background: rgba(0,0,0,0.65);
+    padding: 3px 6px;
+    border: 1px solid var(--ink-faint);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .w-card-tags {
+    display: flex; gap: 3px; flex-wrap: wrap;
+    margin-top: clamp(3px, 0.6vh, 6px);
+    min-height: clamp(8px, 1.4vh, 14px);
+  }
+  .w-card-tags span {
+    font-family: var(--fnt-pixel);
+    font-size: clamp(4px, 0.65vh, 6.5px);
+    padding: 3px 5px;
+    border: 1px solid var(--ink-faint);
+    border-radius: 2px;
+    background: rgba(0,0,0,0.4);
+    color: var(--ink-2);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .w-card-flavor {
+    font-family: var(--fnt-flavor);
+    font-size: clamp(10px, 1.4vh, 14px);
+    line-height: 1.1;
+    color: var(--ink-soft);
+    margin-top: clamp(3px, 0.6vh, 6px);
+    padding-top: 4px;
+    border-top: 1px solid var(--ink-faint);
+    font-style: italic;
+  }
+
+  /* Foil shimmer — JS-triggered flash, not a continuous loop */
+  @keyframes shimmer-flash {
+    0%   { opacity: 0; background-position: -200% 0; }
+    15%  { opacity: 1; }
+    85%  { opacity: 1; }
+    100% { opacity: 0; background-position: 200% 0; }
+  }
+  .w-card.rare::before, .w-card.mythic::before {
+    content: "";
+    position: absolute; inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(115deg,
+      transparent 28%,
+      oklch(0.88 0.14 155 / 0.50) 44%,
+      oklch(0.92 0.10 175 / 0.30) 50%,
+      oklch(0.88 0.14 155 / 0) 62%,
+      transparent 72%);
+    background-size: 300% 100%;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    opacity: 0;
+  }
+  .w-card.flash::before {
+    animation: shimmer-flash 1.8s ease-in-out forwards;
+  }
+
+  /* Rare cards now match mythic green frame treatment; only the gem color differs */
+  .w-card.rare {
+    border-color: oklch(0.52 0.13 155 / 0.60);
+    box-shadow:
+      0 10px 24px rgba(0,0,0,0.55),
+      0 0 16px oklch(0.52 0.13 155 / 0.14),
+      0 2px 0 rgba(0,0,0,0.5),
+      inset 0 0 0 3px var(--bg-1),
+      inset 0 0 0 4px oklch(0.52 0.13 155 / 0.40),
+      inset 0 0 40px rgba(0,0,0,0.55);
+  }
+  .w-card.mythic {
+    border-color: oklch(0.50 0.15 155 / 0.65);
+    box-shadow:
+      0 10px 24px rgba(0,0,0,0.6),
+      0 0 22px oklch(0.50 0.15 155 / 0.22),
+      0 2px 0 rgba(0,0,0,0.5),
+      inset 0 0 0 3px var(--bg-1),
+      inset 0 0 0 4px oklch(0.50 0.15 155 / 0.55),
+      inset 0 0 40px rgba(0,0,0,0.55);
+  }
+
+  /* Hover — unified shadow for ALL cards, no per-rarity variation */
+  .w-card { transition: transform 0.2s ease-out, box-shadow 0.2s; cursor: pointer; }
+
+  /* ── Board: scattered natural positions ─────────────────────────── */
+  .board-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 10px 32px 10px 10px;
+    gap: 32px;
+  }
+  .board {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    align-self: stretch;
+  }
+  .board .w-card {
+    position: absolute;
+    /* each card gets its own --x %, --y %, --rot, --z via JS */
+    left: var(--x);
+    top: var(--y);
+    transform: translate(-50%, -50%) rotate(var(--rot));
+    z-index: var(--z, 1);
+  }
+  /* Unified hover shadow — identical for ALL rarities, !important to win over resting shadows */
+  .board .w-card:hover,
+  .hand .w-card:hover {
+    box-shadow:
+      0 0 0 2px oklch(0.55 0.14 155 / 0.80) !important;
+  }
+  .board .w-card:hover {
+    transform: translate(-50%, -50%) rotate(0) scale(1.08) translateY(-8px);
+    z-index: 50;
+  }
+
+  /* Deck pile with personal card sticking out */
+  .deck-pile {
+    position: relative;
+    flex-shrink: 0;
+    align-self: center;
+    transform: rotate(-2deg);
+    width: var(--card-w);
+    height: var(--card-h);
+    /* extra left margin so personal card has room to peek */
+    margin-left: calc(var(--card-w) * 0.7);
+  }
+  .deck-layer {
+    position: absolute;
+    inset: 0;
+    width: var(--card-w);
+    height: var(--card-h);
+    border-radius: 4px;
+    /* Clean graphic back: teal wash + horizontal green lines + star */
+    background:
+      repeating-linear-gradient(0deg,
+        oklch(0.52 0.12 195 / 0.22) 0 1px,
+        transparent 1px 9px),
+      radial-gradient(ellipse at 50% 50%,
+        oklch(0.82 0.07 195) 0%,
+        oklch(0.88 0.05 195) 45%,
+        oklch(0.93 0.03 200) 100%);
+    border: 1.5px solid oklch(0.48 0.18 155);
+    box-shadow:
+      0 2px 6px rgba(0,0,0,0.22),
+      inset 0 0 0 3px oklch(0.90 0.03 200),
+      inset 0 0 0 4px oklch(0.48 0.18 155 / 0.65);
+  }
+  /* Single clean inner frame */
+  .deck-layer::before {
+    content: "";
+    position: absolute;
+    top: 12px; left: 12px; right: 12px; bottom: 12px;
+    border: 1.5px solid oklch(0.48 0.18 155 / 0.75);
+    border-radius: 2px;
+  }
+  /* Prominent centered star */
+  .deck-layer::after {
+    content: "✦";
+    position: absolute;
+    inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: serif;
+    font-size: calc(var(--card-w) * 72 / 190);
+    color: oklch(0.48 0.14 195 / 0.70);
+    text-shadow:
+      0 0 20px oklch(0.60 0.14 195 / 0.45),
+      0 2px 0 rgba(255,255,255,0.5);
+  }
+  .deck-pile .deck-layer.back:nth-of-type(1) { transform: translate(0, 0)       rotate(0.5deg); }
+  .deck-pile .deck-layer.back:nth-of-type(2) { transform: translate(3px, 3px)   rotate(-1.2deg); }
+  .deck-pile .deck-layer.back:nth-of-type(3) { transform: translate(6px, 6px)   rotate(1.4deg); }
+  /* Front layers sit on top of the personal card's right edge, pinning it */
+  .deck-pile .deck-layer.front-1 {
+    transform: translate(9px, 9px) rotate(-0.8deg);
+    z-index: 20;
+  }
+  .deck-pile .deck-layer.front-2 {
+    transform: translate(12px, 12px) rotate(0.6deg);
+    z-index: 21;
+  }
+  .deck-pile {
+    /* personal card position driven by tweaks via CSS vars */
+    --p-left: 0.3;
+    --p-top: -0.07;
+    --p-rot: -15;
+  }
+  .deck-pile .personal-card {
+    position: absolute;
+    top: calc(var(--card-h) * var(--p-top));
+    left: calc(var(--card-w) * var(--p-left) * -1);
+    transform: rotate(calc(var(--p-rot) * 1deg));
+    z-index: 15;
+    transition: transform 0.25s ease-out, box-shadow 0.2s;
+  }
+  .deck-pile .personal-card:hover {
+    transform: rotate(calc(var(--p-rot) * 1deg + 10deg)) scale(1.06) translateY(-6px);
+    box-shadow: 0 0 0 2px oklch(0.55 0.14 155 / 0.80) !important;
+    z-index: 60;
+  }
+  .deck-label {
+    position: absolute;
+    bottom: -28px;
+    right: 0;
+    font-family: var(--fnt-pixel);
+    font-size: 8px;
+    color: var(--ink-soft);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-align: right;
+    line-height: 1.4;
+  }
+  .deck-label b { color: var(--ink-2); font-weight: 400; }
+  @media (max-width: 1100px) {
+    .deck-pile { position: static; transform: none; margin: 40px auto 0; }
+    .deck-pile .personal-card { position: static; transform: rotate(-4deg); margin: -240px 0 0 -160px; }
+  }
+
+  /* Hand fan at bottom — cards cropped at the art frame edge */
+  .hand-wrap {
+    position: relative;
+    z-index: 20; /* sit above board so hovered cards rise freely */
+    padding-top: clamp(10px, 1.5vh, 24px);
+    border-top: 1.5px solid var(--ink-faint);
+    flex-shrink: 0;
+    height: calc(var(--card-h) * 0.68 + clamp(10px, 1.5vh, 24px));
+    /* clip-path: allow overflow above/sides but hard-clip the bottom */
+    clip-path: inset(-600px -600px 0 -600px);
+  }
+  .hand-wrap::before {
+    content: "";
+    position: absolute;
+    top: -1.5px; left: 0; right: 0; height: 1.5px;
+    background: linear-gradient(90deg,
+      transparent 0, var(--ink-faint) 20%, var(--ink-soft) 50%, var(--ink-faint) 80%, transparent 100%);
+  }
+  .hand {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    perspective: 1000px;
+    height: 100%;
+  }
+  .hand .w-card {
+    transform-origin: center 115%;
+    margin: 0 calc(var(--card-w) * -26 / 190);
+    transition: transform 0.2s ease-out, margin 0.2s ease-out;
+  }
+  .hand .w-card:nth-child(1) { transform: rotate(-10deg); }
+  .hand .w-card:nth-child(2) { transform: rotate(0deg); }
+  .hand .w-card:nth-child(3) { transform: rotate(10deg); }
+  .hand .w-card:hover {
+    transform: translateY(calc(var(--card-h) * -44 / 270)) rotate(0) scale(1.1);
+    margin: 0 calc(var(--card-w) * 18 / 190);
+    z-index: 50;
+  }
+
+  /* Tweak toggles */
+  /* shimmer is now JS-controlled via .flash class — no CSS toggle needed */
+  body.tw-no-tilt .hand .w-card { transform: none !important; margin: 6px !important; }
+  body.tw-no-tilt .hand { flex-wrap: wrap; gap: 14px; }
+  body.tw-no-scatter .board .w-card {
+    position: static;
+    transform: none;
+    margin: 10px;
+  }
+  body.tw-no-scatter .board {
+    position: static;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 14px;
+    height: auto;
+  }
+
+  /* ── RESPONSIVE: 2-column grid (≤ 900px) ──────────────────────── */
+  @media (max-width: 900px) {
+    :root {
+      --card-w: clamp(120px, calc((100vw - 64px) / 2), 190px);
+      --card-h: calc(var(--card-w) * 270 / 190);
+    }
+
+    html, body { height: auto; overflow-y: auto; }
+    body { padding: 20px 16px; gap: 16px; }
+
+    /* Board: static 2-col grid */
+    .board-wrap {
+      flex-direction: column;
+      align-items: center;
+      padding: 0;
+      gap: 20px;
+    }
+    .board {
+      position: static;
+      display: grid;
+      grid-template-columns: repeat(2, var(--card-w));
+      gap: 12px;
+      width: auto;
+      min-height: unset;
+      align-self: auto;
+    }
+    .board .w-card {
+      position: static !important;
+      transform: none !important;
+      left: auto !important; top: auto !important;
+    }
+    .board .w-card:hover {
+      transform: scale(1.05) translateY(-5px) !important;
+    }
+
+    /* Deck: sits below board, margin auto-calculated by JS via applyPersonalCard */
+    .deck-pile {
+      position: relative;
+      transform: rotate(-2deg);
+      align-self: auto;
+    }
+
+    /* Hand: 2-per-row flex wrap, no fan, no crop */
+    .hand-wrap {
+      height: auto;
+      clip-path: none;
+      overflow: visible;
+      padding-top: 16px;
+    }
+    .hand {
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 12px;
+      height: auto;
+      min-height: unset;
+    }
+    .hand .w-card {
+      transform: none !important;
+      margin: 0 !important;
+    }
+    .hand .w-card:hover {
+      transform: scale(1.05) translateY(-5px) !important;
+      margin: 0 !important;
+    }
+  }
+
+  /* ── RESPONSIVE: single column (≤ 500px) ──────────────────────── */
+  @media (max-width: 500px) {
+    :root {
+      --card-w: clamp(150px, calc(100vw - 32px), 260px);
+      --card-h: calc(var(--card-w) * 270 / 190);
+    }
+    .board { grid-template-columns: var(--card-w); }
+    /* deck margin handled by JS applyPersonalCard */
+    .hand  { justify-content: center; }
+  }
+</style>
+</head>
+<body data-screen-label="Archive">
+
+<button class="mode-toggle" id="modeToggle" aria-label="Toggle light/dark mode">
+  <span class="orb"></span>
+  <span id="modeLabel">LIGHT</span>
+</button>
+
+<div class="board-wrap">
+  <section class="board" id="board"></section>
+  <aside class="deck-pile" id="deck"></aside>
+</div>
+
+<section class="hand-wrap">
+  <div class="hand" id="hand"></div>
+</section>
+
+<!-- React + Babel for tweaks -->
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+
+<script>
+  const BOARD = [
+    { name: "grimoire.dev",    href: "#",  type: "Portfolio — Artifact",   rarity: "mythic", tags: ["devlog", "writing"],    flavor: '"Where the spells are written down."',         art: "portfolio shot" },
+    { name: "Pixel Foundry",   href: "#",  type: "Creature — Studio",      rarity: "rare",   tags: ["design", "generative"], flavor: '"Summons one pretty thing per moon."',          art: "studio hero" },
+    { name: "Ritual Notebook", href: "#",  type: "Instant — Blog",         rarity: "rare",   tags: ["essays"],               flavor: '"Cast when an idea appears."',                   art: "page spread" },
+    { name: "Lab.exe",         href: "#",  type: "Artifact — Sandbox",     rarity: "mythic", tags: ["experiments"],          flavor: '"Here be dragons. Small ones."',                 art: "experiment grid" },
+  ];
+  const HAND = [
+    { name: "Project Cartographer", type: "Sorcery — WIP",       rarity: "rare",   tags: ["maps", "tool"], flavor: '"Almost castable."',                    art: "wip sketch" },
+    { name: "Untitled Engine",      type: "Creature — Draft",    rarity: "mythic", tags: ["game", "rust"], flavor: '"Wants to be the one."',                 art: "prototype" },
+    { name: "The Book",             type: "Legendary — Idea",    rarity: "mythic", tags: ["writing"],      flavor: '"If I said more, it would vanish."',     art: "notebook" },
+  ];
+
+  /* Your personal card — sticks out of the deck pile. */
+  const PERSONAL = {
+    name: "Your Name", type: "Legendary Planeswalker — You", rarity: "mythic",
+    tags: ["builder", "@handle"],
+    flavor: '"The one who shuffles the deck."',
+    art: "self-portrait"
+  };
+
+  /* Safe positions: card is 190×270px, centred via translate(-50%,-50%).
+     Board is ~1050×640px. Each centre is spaced ≥260px horizontally, ≥300px vertically.
+     Row 1: cards at y≈30% (192px). Row 2: y≈78% (499px). Vertical gap ≈307px — well clear.
+     Card 3 pulled to x=72% to leave room for the personal card peeking from the deck. */
+  const PLACEMENTS = [
+    { x: 14, y: 30, rot: -5, z: 4 },
+    { x: 44, y: 26, rot:  4, z: 5 },
+    { x: 73, y: 31, rot: -3, z: 6 },
+    { x: 33, y: 78, rot:  5, z: 3 },
+  ];
+
+  function cardEl(c, { mini = false } = {}) {
+    const a = document.createElement(c.href ? 'a' : 'div');
+    if (c.href) { a.href = c.href; a.target = '_blank'; a.rel = 'noopener'; }
+    a.className = `w-card ${c.rarity}${mini ? ' mini' : ''}`;
+    a.innerHTML = `
+      <div class="w-card-nm">
+        <span>${c.name}</span>
+        <span class="gem ${c.rarity}" title="${c.rarity}"></span>
+      </div>
+      <div class="w-card-type">${c.type}</div>
+      <div class="w-card-art"><span class="art-label">${c.art}</span></div>
+      <div class="w-card-tags">${c.tags.map(t => `<span>${t}</span>`).join('')}</div>
+      <div class="w-card-flavor">${c.flavor}</div>
+    `;
+    return a;
+  }
+
+  // Mode toggle
+  const toggle = document.getElementById('modeToggle');
+  const label  = document.getElementById('modeLabel');
+  let light = localStorage.getItem('tcg-mode') === 'light';
+  function applyMode() {
+    document.body.classList.toggle('light', light);
+    label.textContent = light ? 'DARK' : 'LIGHT';
+    localStorage.setItem('tcg-mode', light ? 'light' : 'dark');
+  }
+  applyMode();
+  toggle.addEventListener('click', () => { light = !light; applyMode(); });
+
+  const boardEl = document.getElementById('board');
+  const handEl  = document.getElementById('hand');
+  const deckEl  = document.getElementById('deck');
+
+  deckEl.innerHTML = `
+    <div class="deck-layer back"></div>
+    <div class="deck-layer back"></div>
+    <div class="deck-layer back"></div>
+  `;
+  const personalEl = cardEl(PERSONAL);
+  personalEl.classList.add('personal-card');
+  deckEl.appendChild(personalEl);
+  // Two layers placed AFTER the personal card so they overlap its right edge,
+  // making it look pinned between cards in the deck.
+  const front1 = document.createElement('div');
+  front1.className = 'deck-layer front front-1';
+  const front2 = document.createElement('div');
+  front2.className = 'deck-layer front front-2';
+  deckEl.appendChild(front1);
+  deckEl.appendChild(front2);
+  const lbl = document.createElement('div');
+  lbl.className = 'deck-label';
+  lbl.innerHTML = 'the deck<br><b>who shuffles</b>';
+  deckEl.appendChild(lbl);
+
+  BOARD.forEach((c, i) => {
+    const p = PLACEMENTS[i % PLACEMENTS.length];
+    const el = cardEl(c);
+    el.style.setProperty('--x', p.x + '%');
+    el.style.setProperty('--y', p.y + '%');
+    el.style.setProperty('--rot', p.rot + 'deg');
+    el.style.setProperty('--z', p.z);
+    boardEl.appendChild(el);
+  });
+  HAND.forEach(c => handEl.appendChild(cardEl(c)));
+
+  // ── Random shimmer system ────────────────────────────────────────
+  let _shimmerTimer = null;
+  window.applyShimmerSettings = function(on, freqSecs) {
+    clearInterval(_shimmerTimer);
+    document.querySelectorAll('.w-card.flash').forEach(el => el.classList.remove('flash'));
+    if (!on) return;
+    const pool = () => [...document.querySelectorAll('.w-card.rare, .w-card.mythic')];
+    const flash = () => {
+      const cards = pool();
+      if (!cards.length) return;
+      const card = cards[Math.floor(Math.random() * cards.length)];
+      card.classList.remove('flash');
+      void card.offsetWidth; // force reflow so animation restarts
+      card.classList.add('flash');
+      card.addEventListener('animationend', () => card.classList.remove('flash'), { once: true });
+    };
+    flash(); // immediate first flash
+    _shimmerTimer = setInterval(flash, freqSecs * 1000);
+  };
+  // Expose defaults so tweaks can init on load
+  window._shimmerDefaults = { on: true, freq: 6 };
+</script>
+
+<!-- Tweaks -->
+<script type="text/babel">
+  const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+    "shimmerOn": true,
+    "shimmerFreq": 5,
+    "handTilt": true,
+    "scatter": true,
+    "personalLeft": 0.3,
+    "personalTop": -0.22,
+    "personalRot": -16
+  }/*EDITMODE-END*/;
+
+  function applyPersonalCard(t) {
+    const pile = document.getElementById('deck');
+    if (!pile) return;
+    pile.style.setProperty('--p-left', t.personalLeft);
+    pile.style.setProperty('--p-top',  t.personalTop);
+    pile.style.setProperty('--p-rot',  t.personalRot);
+    // Shift deck so personal card appears visually balanced
+    pile.style.marginLeft = `calc(var(--card-w) * ${t.personalLeft * 0.5})`;
+  }
+
+  function App() {
+    const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+    React.useEffect(() => {
+      const b = document.body;
+      b.classList.toggle('tw-no-tilt', !t.handTilt);
+      b.classList.toggle('tw-no-scatter', !t.scatter);
+      window.applyShimmerSettings && window.applyShimmerSettings(t.shimmerOn, t.shimmerFreq);
+    }, [t.shimmerOn, t.shimmerFreq, t.handTilt, t.scatter]);
+    React.useEffect(() => { applyPersonalCard(t); },
+      [t.personalLeft, t.personalTop, t.personalRot]);
+    return (
+      <TweaksPanel title="Tweaks">
+        <TweakSection label="Foil shimmer" />
+        <TweakToggle label="Enabled"        value={t.shimmerOn}   onChange={(v) => setTweak('shimmerOn', v)} />
+        <TweakSlider label="Frequency"      value={t.shimmerFreq} min={2} max={30} step={1} unit="s"
+                     onChange={(v) => setTweak('shimmerFreq', v)} />
+        <TweakSection label="Layout" />
+        <TweakToggle label="Hand fan"       value={t.handTilt}   onChange={(v) => setTweak('handTilt', v)} />
+        <TweakToggle label="Scatter board"  value={t.scatter}    onChange={(v) => setTweak('scatter', v)} />
+        <TweakSection label="Personal card" />
+        <TweakSlider label="← Peek left"   value={t.personalLeft} min={0.3} max={2.0} step={0.05}
+                     onChange={(v) => setTweak('personalLeft', v)} />
+        <TweakSlider label="↕ Vertical"    value={t.personalTop}  min={-0.3} max={0.8} step={0.01}
+                     onChange={(v) => setTweak('personalTop', v)} />
+        <TweakSlider label="↻ Rotation"    value={t.personalRot}  min={-45} max={45} step={1} unit="°"
+                     onChange={(v) => setTweak('personalRot', v)} />
+      </TweaksPanel>
+    );
+  }
+
+  const root = document.createElement('div');
+  document.body.appendChild(root);
+  ReactDOM.createRoot(root).render(<App />);
+</script>
+
+</body>
+</html>
